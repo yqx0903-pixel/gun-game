@@ -1,1 +1,426 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<title>RIVALS 競技場 - 全皮膚免費版</title>
+<script src="https://unpkg.com"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; font-family: 'Segoe UI', sans-serif; }
+  body { background: #1e272e; overflow: hidden; cursor: none; }
+  canvas { display: block; }
+  #crosshair { position: fixed; width: 24px; height: 24px; pointer-events: none; z-index: 999; transform: translate(-50%, -50%); }
+  #crosshair::before, #crosshair::after { content: ''; position: absolute; background: #ff3f34; box-shadow: 0 0 4px #fff; }
+  #crosshair::before { top: 11px; left: 2px; width: 20px; height: 2px; }
+  #crosshair::after { left: 11px; top: 2px; width: 2px; height: 20px; }
+  .scoped #crosshair { width: 130px; height: 130px; border: 3px solid #0be881; border-radius: 50%; background: radial-gradient(circle, transparent 55%, rgba(11,232,129,0.2) 100%); }
+  #lobby { position: fixed; inset: 0; background: linear-gradient(135deg, #e0f2fe, #bae6fd); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 500; cursor: default; color: #0f172a; padding: 15px; overflow-y: auto; }
+  h1 { font-size: 34px; font-weight: 900; color: #0284c7; margin-bottom: 4px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 900px; width: 100%; margin: 12px 0; }
+  .card { background: #fff; border-radius: 12px; padding: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+  .card h3 { font-size: 15px; color: #0284c7; margin-bottom: 8px; border-bottom: 2px solid #f1f5f9; padding-bottom: 4px; }
+  .row { display: flex; gap: 6px; margin-bottom: 8px; align-items: center; flex-wrap: wrap; }
+  select, input { padding: 6px 10px; border: 2px solid #cbd5e1; border-radius: 8px; font-weight: bold; font-size: 13px; }
+  button { padding: 7px 12px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; background: #e2e8f0; color: #1e293b; }
+  button.active { background: #0284c7; color: #fff; }
+  .play-btn { background: #10b981; color: #fff; font-size: 18px; padding: 12px 36px; border-radius: 12px; box-shadow: 0 4px 0 #059669; }
+  #hud { position: fixed; inset: 0; pointer-events: none; display: none; z-index: 100; }
+  .hp-wrap { position: absolute; bottom: 20px; left: 20px; width: 240px; background: rgba(15,23,42,0.8); padding: 6px; border-radius: 10px; }
+  #hp-bar { height: 18px; background: #22c55e; border-radius: 6px; width: 100%; transition: 0.1s; }
+  #hp-txt { color: #fff; font-size: 12px; font-weight: bold; text-align: center; margin-top: 3px; }
+  .bar { position: absolute; bottom: 20px; right: 20px; display: flex; gap: 6px; }
+  .slot { background: rgba(255,255,255,0.9); padding: 8px 12px; border-radius: 8px; font-weight: bold; font-size: 12px; color: #0f172a; border: 3px solid transparent; }
+  .slot.on { border-color: #ef4444; transform: translateY(-5px); }
+  #top-hud { position: absolute; top: 15px; left: 50%; transform: translateX(-50%); background: rgba(255,255,255,0.92); padding: 6px 20px; border-radius: 20px; font-weight: 900; color: #0f172a; }
+  #hint { position: absolute; top: 55px; left: 50%; transform: translateX(-50%); background: rgba(15,23,42,0.7); color: #fff; padding: 4px 12px; border-radius: 10px; font-size: 12px; }
+</style>
+</head>
+<body>
+<div id="crosshair"></div>
+
+<div id="lobby">
+  <h1>RIVALS 競技場 (全皮膚免費解鎖)</h1>
+  <div style="font-size:13px;font-weight:bold;color:#475569;">無商城 • 全部皮膚直接免費選 • 準星精準瞄準</div>
+  <div class="grid">
+    <div class="card">
+      <h3>1. 主武器 & 副武器皮膚</h3>
+      <div class="row"><b>[1]主武:</b>
+        <select id="w1"><option value="rifle">步槍</option><option value="sniper">狙擊(右鍵開鏡)</option><option value="shotgun">散彈槍</option></select>
+        <select id="s1">
+          <option value="hacker">步槍-駭客綠碼</option>
+          <option value="tech">步槍-白色科技碎片</option>
+          <option value="wing">狙擊-展開光翼</option>
+          <option value="fox">狙擊-電鋸人狐狸手勢</option>
+          <option value="handbox">散彈-手上裝甲盒</option>
+        </select>
+      </div>
+      <div class="row"><b>[2]副武:</b>
+        <select id="w2"><option value="pistol">手槍</option><option value="kunai">苦無</option><option value="dual">雙槍</option></select>
+        <select id="s2">
+          <option value="finger">手槍-手指氣功發射</option>
+          <option value="techbox">手槍-盒子展開變形</option>
+          <option value="painkunai">苦無-懸浮雙苦無</option>
+          <option value="bacteria">雙槍-活體細菌變形</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>2. 近戰 & 道具皮膚</h3>
+      <div class="row"><b>[3]近戰:</b>
+        <select id="w3"><option value="knife">小刀(按F耍刀)</option><option value="fist">拳頭</option></select>
+        <select id="s3">
+          <option value="butterfly">小刀-蝴蝶刀(按F甩刀)</option>
+          <option value="karambit">小刀-爪刀(手指伸入轉圈)</option>
+          <option value="wolverine">拳頭-金鋼狼長爪</option>
+        </select>
+      </div>
+      <div class="row"><b>[4]道具:</b>
+        <select id="w4"><option value="grenade">手雷(左鍵丟)</option><option value="medkit">醫療包(左鍵吃喝)</option></select>
+        <select id="s4">
+          <option value="goldnade">手雷-懸浮黃金手雷</option>
+          <option value="cookie">醫療-吃餅乾回血</option>
+          <option value="soda">醫療-喝飲料回血</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>3. 明亮競技場地圖</h3>
+      <div class="row" id="maps">
+        <button class="active" data-m="center">陽光中央高台</button>
+        <button data-m="cross">十字掩體廣場</button>
+        <button data-m="box">雙層倉庫競技場</button>
+      </div>
+      <div class="row"><b>NPC數量:</b>
+        <button class="npc active" data-n="2">2人</button>
+        <button class="npc" data-n="4">4人</button>
+        <button class="npc" data-n="0">0人(純單挑)</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>4. 免費加好友連線對打</h3>
+      <div style="font-size:12px;margin-bottom:6px;">你的房間代碼: <b id="my-id" style="color:#ef4444;">生成中...</b></div>
+      <div class="row">
+        <input id="join-id" placeholder="貼上好友代碼">
+        <button id="join-btn" style="background:#f59e0b;color:#fff;">加入好友</button>
+      </div>
+      <div id="net-msg" style="font-size:12px;color:#10b981;font-weight:bold;"></div>
+    </div>
+  </div>
+  <button class="play-btn" id="start-btn">進入競技場！</button>
+</div>
+
+<div id="hud">
+  <div id="top-hud">擊殺: <span id="kills">0</span> | 場上敵人: <span id="alive">0</span></div>
+  <div id="hint">WASD移動 | 空白鍵衝刺 | 左鍵攻擊/吃喝 | 右鍵開鏡 | 1~4切武器 | F鍵耍刀/檢視</div>
+  <div class="hp-wrap"><div id="hp-bar"></div><div id="hp-txt">HP 100 / 100</div></div>
+  <div class="bar">
+    <div class="slot on" id="sl-1">[1] 主武器</div>
+    <div class="slot" id="sl-2">[2] 副武器</div>
+    <div class="slot" id="sl-3">[3] 近戰</div>
+    <div class="slot" id="sl-4">[4] 道具</div>
+  </div>
+</div>
+
+<canvas id="cv"></canvas>
+<script>
+// 自動在第三張卡片加入「訓練場(不動假人)」按鈕
+const rangeBtn = document.createElement('button');
+rangeBtn.dataset.m = 'range';
+rangeBtn.innerText = '🎯 訓練場(不動假人)';
+document.getElementById('maps').appendChild(rangeBtn);
+
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), ch = document.getElementById('crosshair');
+function resize() { cv.width = innerWidth; cv.height = innerHeight; }
+onresize = resize; resize();
+
+let cfg = { map: 'center', npc: 2 };
+document.querySelectorAll('#maps button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#maps button').forEach(x => x.classList.remove('active'));
+  b.classList.add('active'); cfg.map = b.dataset.m;
+});
+document.querySelectorAll('.npc').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.npc').forEach(x => x.classList.remove('active'));
+  b.classList.add('active'); cfg.npc = +b.dataset.n;
+});
+
+// PeerJS 免費連線
+let peer = new Peer(), conn = null, enemyP = null;
+peer.on('open', id => document.getElementById('my-id').innerText = id);
+peer.on('connection', c => { conn = c; document.getElementById('net-msg').innerText = '好友已加入！'; bindConn(); });
+document.getElementById('join-btn').onclick = () => {
+  let id = document.getElementById('join-id').value.trim();
+  if (!id) return;
+  conn = peer.connect(id); document.getElementById('net-msg').innerText = '已連上好友！'; bindConn();
+};
+function bindConn() {
+  conn.on('data', d => {
+    if (d.t === 'st') enemyP = d.p;
+    if (d.t === 'sh') bullets.push(d.b);
+  });
+}
+
+const SIZE = 1100;
+const MAPS = {
+  center: [{x:430,y:430,w:240,h:240,c:'#94a3b8'},{x:180,y:180,w:110,h:40,c:'#64748b'},{x:810,y:180,w:110,h:40,c:'#64748b'},{x:180,y:880,w:110,h:40,c:'#64748b'},{x:810,y:880,w:110,h:40,c:'#64748b'}],
+  cross: [{x:510,y:200,w:80,h:250,c:'#38bdf8'},{x:510,y:650,w:80,h:250,c:'#38bdf8'},{x:200,y:510,w:250,h:80,c:'#38bdf8'},{x:650,y:510,w:250,h:80,c:'#38bdf8'}],
+  box: [{x:250,y:250,w:150,h:150,c:'#fb923c'},{x:700,y:250,w:150,h:150,c:'#fb923c'},{x:250,y:700,w:150,h:150,c:'#fb923c'},{x:700,y:700,w:150,h:150,c:'#fb923c'}],
+  range: [{x:380,y:220,w:40,h:180,c:'#cbd5e1'},{x:380,y:700,w:40,h:180,c:'#cbd5e1'}] // 訓練場開闊靶區
+};
+
+let run = false, walls = [], bullets = [], nades = [], fx = [], npcs = [], kills = 0;
+let p = { x:150, y:550, r:20, hp:100, ang:0, slot:1, scope:false, spin:0, draw:30, last:0, cd:0, dash:0 };
+let keys = {}, mouse = { x:500, y:300, down:false };
+
+onkeydown = e => {
+  let k = e.key.toLowerCase(); keys[k] = true;
+  if (!run) return;
+  if (['1','2','3','4'].includes(k)) {
+    p.slot = +k; p.draw = 30; p.scope = false; document.body.classList.remove('scoped');
+    for (let i=1;i<=4;i++) document.getElementById('sl-'+i).classList.toggle('on', p.slot===i);
+  }
+  if (k === 'f') p.spin = 45; // 耍蝴蝶刀/爪刀/檢視
+  if (e.code === 'Space' && p.dash <= 0) { p.dash = 50; p.x += Math.cos(p.ang)*70; p.y += Math.sin(p.ang)*70; }
+};
+onkeyup = e => keys[e.key.toLowerCase()] = false;
+onmousemove = e => { mouse.x = e.clientX; mouse.y = e.clientY; ch.style.left = mouse.x+'px'; ch.style.top = mouse.y+'px'; };
+onmousedown = e => {
+  if (!run) return;
+  if (e.button === 0) mouse.down = true;
+  if (e.button === 2 && p.slot === 1 && w1.value === 'sniper') { p.scope = !p.scope; document.body.classList.toggle('scoped', p.scope); }
+};
+onmouseup = e => { if (e.button === 0) mouse.down = false; };
+oncontextmenu = e => e.preventDefault();
+
+document.getElementById('start-btn').onclick = () => {
+  lobby.style.display = 'none'; hud.style.display = 'block';
+  walls = MAPS[cfg.map]; npcs = [];
+  if (cfg.map === 'range') {
+    // 訓練場生成 5 個整齊排列、不會移動也不會反擊的假人
+    [250, 400, 550, 700, 850].forEach(yPos => {
+      npcs.push({ x: 820, y: yPos, r: 22, hp: 100, ang: Math.PI, isDummy: true, originY: yPos });
+    });
+  } else {
+    for (let i=0; i<cfg.npc; i++) addNPC();
+  }
+  run = true; requestAnimationFrame(loop);
+};
+
+function addNPC(dummyY) {
+  if (cfg.map === 'range') {
+    npcs.push({ x: 820, y: dummyY || 550, r: 22, hp: 100, ang: Math.PI, isDummy: true, originY: dummyY || 550 });
+  } else {
+    npcs.push({ x:850+Math.random()*150, y:150+Math.random()*800, r:20, hp:100, ang:0, last:0, t:0, vx:0, vy:0, isDummy: false });
+  }
+}
+function hitWall(x, y, r) {
+  if (x-r<0 || x+r>SIZE || y-r<0 || y+r>SIZE) return true;
+  return walls.some(w => x+r>w.x && x-r<w.x+w.w && y+r>w.y && y-r<w.y+w.h);
+}
+function addFx(x, y, txt, c) { fx.push({ x, y, txt, c, life:40 }); }
+
+function shoot() {
+  let now = performance.now(), w = [w1.value, w2.value, w3.value, w4.value][p.slot-1];
+  let sk = [s1.value, s2.value, s3.value, s4.value][p.slot-1];
+
+  if (w === 'rifle' && now - p.last > 120) {
+    p.last = now;
+    fire(p.x, p.y, p.ang, 17, 17, sk==='hacker'?'#00ff41':'#38bdf8', sk);
+  } else if (w === 'sniper' && now - p.last > 900) {
+    p.last = now; p.draw = 30;
+    fire(p.x, p.y, p.ang, 28, 80, sk==='wing'?'#fde047':'#fb923c', sk);
+  } else if (w === 'shotgun' && now - p.last > 650) {
+    p.last = now;
+    for (let i=-2;i<=2;i++) fire(p.x, p.y, p.ang+i*0.12, 14, 15, '#f97316', 'norm');
+  } else if (w === 'pistol' && now - p.last > 220) {
+    p.last = now;
+    fire(p.x, p.y, p.ang, 16, 24, sk==='finger'?'#fbbf24':'#38bdf8', 'norm');
+  } else if (w === 'kunai' && now - p.last > 190) {
+    p.last = now;
+    fire(p.x, p.y, p.ang, 21, 28, '#ef4444', 'kunai');
+  } else if (w === 'dual' && now - p.last > 100) {
+    p.last = now; let off = Math.random()>0.5?9:-9;
+    fire(p.x+Math.cos(p.ang+1.57)*off, p.y+Math.sin(p.ang+1.57)*off, p.ang, 16, 14, '#84cc16', 'norm');
+  } else if ((w === 'knife' || w === 'fist') && now - p.last > 260) {
+    p.last = now; p.spin = 20;
+    for (let j = npcs.length - 1; j >= 0; j--) {
+      let n = npcs[j];
+      if (Math.hypot(n.x-p.x, n.y-p.y) < 75) {
+        n.hp -= 50; addFx(n.x, n.y-20, '-50', '#ef4444');
+        if (n.hp <= 0) {
+          let dy = n.originY; npcs.splice(j, 1); kills++;
+          setTimeout(() => addNPC(dy), 1200);
+        }
+      }
+    }
+  } else if (w === 'grenade' && p.cd <= 0) {
+    p.cd = 120;
+    nades.push({ x:p.x, y:p.y, vx:Math.cos(p.ang)*11, vy:Math.sin(p.ang)*11, t:65 });
+  } else if (w === 'medkit' && p.cd <= 0 && p.hp < 100) {
+    p.cd = 90; p.hp = Math.min(100, p.hp + 45);
+    addFx(p.x, p.y-25, sk==='cookie'?'🍪 吃餅乾 +45HP':'🥤 喝飲料 +45HP', '#22c55e');
+  }
+}
+
+function fire(x, y, ang, spd, dmg, c, st) {
+  let b = { x:x+Math.cos(ang)*26, y:y+Math.sin(ang)*26, vx:Math.cos(ang)*spd, vy:Math.sin(ang)*spd, dmg, c, st, own:'me', life:65 };
+  bullets.push(b);
+  if (conn && conn.open) conn.send({ t:'sh', b:{...b, own:'foe'} });
+}
+
+function loop() {
+  if (!run) return;
+  let spd = p.slot===3 ? 5.6 : (p.scope ? 2.4 : 4.4);
+  let dx = (keys.d?1:0)-(keys.a?1:0), dy = (keys.s?1:0)-(keys.w?1:0);
+  if (dx||dy) {
+    let l = Math.hypot(dx,dy); dx = dx/l*spd; dy = dy/l*spd;
+    if (!hitWall(p.x+dx, p.y, p.r)) p.x += dx;
+    if (!hitWall(p.x, p.y+dy, p.r)) p.y += dy;
+  }
+  let camX = p.x - cv.width/2, camY = p.y - cv.height/2;
+  p.ang = Math.atan2(mouse.y+camY-p.y, mouse.x+camX-p.x);
+
+  if (mouse.down) shoot();
+  if (p.spin>0) p.spin--; if (p.draw>0) p.draw--; if (p.cd>0) p.cd--; if (p.dash>0) p.dash--;
+  if (conn && conn.open) conn.send({ t:'st', p:{ x:p.x, y:p.y, ang:p.ang, hp:p.hp } });
+
+  // NPC AI (訓練場假人不會移動也不會開槍)
+  npcs.forEach(n => {
+    if (n.isDummy) return;
+    if (--n.t <= 0) { n.t = 45; let a = Math.atan2(p.y-n.y, p.x-n.x)+(Math.random()-0.5)*1.3; n.vx=Math.cos(a)*3.2; n.vy=Math.sin(a)*3.2; }
+    if (!hitWall(n.x+n.vx, n.y, n.r)) n.x += n.vx;
+    if (!hitWall(n.x, n.y+n.vy, n.r)) n.y += n.vy;
+    n.ang = Math.atan2(p.y-n.y, p.x-n.x);
+    if (performance.now()-n.last > 950 && Math.hypot(p.x-n.x, p.y-n.y) < 550) {
+      n.last = performance.now();
+      bullets.push({ x:n.x+Math.cos(n.ang)*25, y:n.y+Math.sin(n.ang)*25, vx:Math.cos(n.ang)*11, vy:Math.sin(n.ang)*11, dmg:10, c:'#ef4444', st:'norm', own:'npc', life:60 });
+    }
+  });
+
+  // 子彈更新與命中
+  for (let i=bullets.length-1; i>=0; i--) {
+    let b = bullets[i]; b.x += b.vx; b.y += b.vy; b.life--;
+    if (b.st==='hacker' && Math.random()<0.6) addFx(b.x, b.y, Math.random()>0.5?'1':'0', '#00ff41');
+    if (hitWall(b.x, b.y, 4) || b.life<=0) { bullets.splice(i,1); continue; }
+    if (b.own==='me') {
+      for (let j=npcs.length-1; j>=0; j--) {
+        let n = npcs[j];
+        if (Math.hypot(b.x-n.x, b.y-n.y) < n.r+6) {
+          n.hp -= b.dmg; addFx(n.x, n.y-20, '-'+b.dmg, '#ef4444'); bullets.splice(i,1);
+          if (n.hp<=0) { let dy = n.originY; npcs.splice(j,1); kills++; setTimeout(() => addNPC(dy), 1200); }
+          break;
+        }
+      }
+    } else if (Math.hypot(b.x-p.x, b.y-p.y) < p.r+5) {
+      p.hp = Math.max(0, p.hp - b.dmg); bullets.splice(i,1);
+      if (p.hp<=0) { p.hp=100; p.x=120; p.y=120; }
+    }
+  }
+
+  // 手雷爆炸
+  for (let i=nades.length-1; i>=0; i--) {
+    let g = nades[i]; g.x+=g.vx; g.y+=g.vy; g.vx*=0.93; g.vy*=0.93;
+    if (--g.t <= 0) {
+      addFx(g.x, g.y, '💥 BOOM!', '#f59e0b');
+      npcs.forEach(n => { if (Math.hypot(n.x-g.x, n.y-g.y)<140) n.hp-=85; });
+      npcs = npcs.filter(n => { if (n.hp<=0){ let dy = n.originY; kills++; setTimeout(() => addNPC(dy),1200); return false; } return true; });
+      nades.splice(i,1);
+    }
+  }
+
+  // 渲染明亮競技場
+  ctx.fillStyle = '#cbd5e1'; ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.save(); ctx.translate(-camX, -camY);
+  ctx.fillStyle = '#f8fafc'; ctx.fillRect(0,0,SIZE,SIZE);
+  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2;
+  for (let x=0;x<=SIZE;x+=60){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,SIZE); ctx.stroke(); }
+  for (let y=0;y<=SIZE;y+=60){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(SIZE,y); ctx.stroke(); }
+  ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 8; ctx.strokeRect(0,0,SIZE,SIZE);
+
+  walls.forEach(w => { ctx.fillStyle=w.c; ctx.fillRect(w.x,w.y,w.w,w.h); ctx.strokeStyle='#0f172a'; ctx.lineWidth=3; ctx.strokeRect(w.x,w.y,w.w,w.h); });
+
+  drawPlayer(p.x, p.y, p.ang, '#0284c7', true);
+  if (enemyP) drawPlayer(enemyP.x, enemyP.y, enemyP.ang, '#9333ea', false);
+  npcs.forEach(n => {
+    drawPlayer(n.x, n.y, n.ang, n.isDummy ? '#f59e0b' : '#ef4444', false, n.isDummy);
+    ctx.fillStyle='#0f172a'; ctx.fillRect(n.x-20,n.y-32,40,6);
+    ctx.fillStyle='#22c55e'; ctx.fillRect(n.x-20,n.y-32,40*(n.hp/100),6);
+  });
+
+  bullets.forEach(b => { ctx.fillStyle=b.c; ctx.beginPath(); ctx.arc(b.x,b.y,b.st==='sniper'?6:4,0,Math.PI*2); ctx.fill(); });
+  nades.forEach(g => { ctx.fillStyle='#facc15'; ctx.beginPath(); ctx.arc(g.x,g.y,9,0,Math.PI*2); ctx.fill(); ctx.stroke(); });
+
+  for (let i=fx.length-1; i>=0; i--) {
+    let f = fx[i]; f.y -= 1; f.life--;
+    ctx.fillStyle = f.c; ctx.font = 'bold 14px monospace'; ctx.fillText(f.txt, f.x, f.y);
+    if (f.life<=0) fx.splice(i,1);
+  }
+
+  // 電鋸人狐狸手勢開鏡特效
+  if (p.scope && p.slot===1 && s1.value==='fox') {
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.ang);
+    ctx.fillStyle = 'rgba(249,115,22,0.3)';
+    ctx.beginPath(); ctx.moveTo(20,0); ctx.lineTo(190,-60); ctx.lineTo(190,60); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#ea580c'; ctx.font = 'bold 18px sans-serif'; ctx.fillText('🦊 KON!', 45, -20);
+    ctx.restore();
+  }
+  ctx.restore();
+
+  document.getElementById('hp-bar').style.width = p.hp+'%';
+  document.getElementById('hp-txt').innerText = `HP ${p.hp} / 100`;
+  document.getElementById('kills').innerText = kills;
+  document.getElementById('alive').innerText = npcs.length + (enemyP?1:0);
+  requestAnimationFrame(loop);
+}
+
+function drawPlayer(x, y, ang, col, isMe, isDummy) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+  let sk = isMe ? [s1.value, s2.value, s3.value, s4.value][p.slot-1] : '';
+
+  if (isMe && p.slot===1 && sk==='wing') {
+    let sp = (p.scope || p.draw>0 || p.spin>0) ? 40 : 14;
+    ctx.fillStyle = '#fde047';
+    ctx.beginPath(); ctx.moveTo(-4,-10); ctx.lineTo(-28,-sp); ctx.lineTo(6,-18); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-4,10); ctx.lineTo(-28,sp); ctx.lineTo(6,18); ctx.fill();
+  }
+
+  ctx.fillStyle = col; ctx.beginPath(); ctx.arc(0,0,20,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3; ctx.stroke();
+
+  if (isDummy) {
+    // 訓練場假人標靶圓環
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0,0,11,0,Math.PI*2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0,0,4,0,Math.PI*2); ctx.stroke();
+    ctx.restore(); return;
+  }
+  if (!isMe) { ctx.fillStyle='#0f172a'; ctx.fillRect(12,-4,20,8); ctx.restore(); return; }
+
+  let hov = Math.sin(performance.now()*0.01)*4;
+  if (p.slot === 1) {
+    if (sk==='hacker') { ctx.fillStyle='#052e16'; ctx.fillRect(10,-4,28,8); ctx.strokeStyle='#00ff41'; ctx.strokeRect(10,-4,28,8); }
+    else if (sk==='tech') { ctx.fillStyle='#fff'; ctx.fillRect(10,-5,28,10); ctx.fillStyle='#38bdf8'; ctx.fillRect(18,-14+hov,8,4); ctx.fillRect(18,10-hov,8,4); }
+    else if (sk==='handbox') { ctx.fillStyle='#f97316'; ctx.fillRect(12,-10,22,20); ctx.strokeRect(12,-10,22,20); }
+    else { ctx.fillStyle='#334155'; ctx.fillRect(10,-3,34,6); }
+  } else if (p.slot === 2) {
+    if (sk==='finger') { ctx.fillStyle='#fed7aa'; ctx.fillRect(14,-3,18,6); }
+    else if (sk==='techbox') { ctx.fillStyle='#e2e8f0'; ctx.fillRect(12,-5,16+(30-p.draw)*0.4,10); }
+    else if (sk==='painkunai') { ctx.fillStyle='#ef4444'; ctx.fillRect(22+hov,-14,14,4); ctx.fillRect(22-hov,10,14,4); }
+    else if (sk==='bacteria') { ctx.fillStyle='#84cc16'; ctx.beginPath(); ctx.arc(20,-8,6+hov*0.3,0,Math.PI*2); ctx.arc(20,8,6-hov*0.3,0,Math.PI*2); ctx.fill(); }
+  } else if (p.slot === 3) {
+    ctx.rotate(p.spin * 0.35);
+    if (sk==='butterfly') { ctx.fillStyle='#38bdf8'; ctx.fillRect(14,-3,24,6); }
+    else if (sk==='karambit') { ctx.strokeStyle='#a855f7'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(18,0,6,0,Math.PI*2); ctx.stroke(); ctx.beginPath(); ctx.arc(26,-6,10,0,1.8); ctx.stroke(); }
+    else if (sk==='wolverine') { ctx.fillStyle='#e2e8f0'; [-6,0,6].forEach(y=>ctx.fillRect(16,y-1,22,2)); }
+  } else if (p.slot === 4) {
+    if (sk==='goldnade') { ctx.fillStyle='#facc15'; ctx.beginPath(); ctx.arc(24+hov,0,8,0,Math.PI*2); ctx.fill(); ctx.stroke(); }
+    else if (sk==='cookie') { ctx.fillStyle='#d97706'; ctx.beginPath(); ctx.arc(22,0,8,0,Math.PI*2); ctx.fill(); }
+    else if (sk==='soda') { ctx.fillStyle='#06b6d4'; ctx.fillRect(18,-6,10,12); }
+  }
+  ctx.restore();
+}
+</script>
+</body>
+</html>
 
