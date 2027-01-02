@@ -2,21 +2,21 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<title>RIVALS 3D - 第一人稱競技場</title>
+<title>RIVALS 3D - 第一人稱全皮膚競技場</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; font-family: 'Segoe UI', sans-serif; }
   body { background: #0f172a; overflow: hidden; color: #fff; }
   canvas { display: block; width: 100vw; height: 100vh; }
   #lobby { position: fixed; inset: 0; background: linear-gradient(135deg, #e0f2fe, #7dd3fc); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 50; color: #0f172a; padding: 15px; overflow-y: auto; }
-  h1 { font-size: 34px; font-weight: 900; color: #0284c7; margin-bottom: 4px; }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 880px; width: 100%; margin: 12px 0; }
+  h1 { font-size: 32px; font-weight: 900; color: #0284c7; margin-bottom: 4px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 860px; width: 100%; margin: 12px 0; }
   .card { background: #fff; border-radius: 12px; padding: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
   .card h3 { font-size: 15px; color: #0284c7; margin-bottom: 8px; border-bottom: 2px solid #f1f5f9; padding-bottom: 4px; }
   .row { display: flex; gap: 6px; margin-bottom: 8px; align-items: center; flex-wrap: wrap; }
-  select, input { padding: 6px 10px; border: 2px solid #cbd5e1; border-radius: 8px; font-weight: bold; font-size: 13px; }
+  select { padding: 6px 10px; border: 2px solid #cbd5e1; border-radius: 8px; font-weight: bold; font-size: 13px; }
   button { padding: 7px 12px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; background: #e2e8f0; color: #1e293b; }
   button.active { background: #0284c7; color: #fff; }
-  .play-btn { background: #10b981; color: #fff; font-size: 20px; padding: 14px 42px; border-radius: 12px; box-shadow: 0 5px 0 #059669; }
+  .play-btn { background: #10b981; color: #fff; font-size: 20px; padding: 14px 44px; border-radius: 12px; box-shadow: 0 5px 0 #059669; }
   #hud { position: fixed; inset: 0; pointer-events: none; display: none; z-index: 10; }
   #crosshair { position: fixed; top: 50%; left: 50%; width: 20px; height: 20px; transform: translate(-50%, -50%); }
   #crosshair::before, #crosshair::after { content: ''; position: absolute; background: #00ff66; box-shadow: 0 0 4px #000; }
@@ -88,20 +88,16 @@
         <button data-m="center">☀️ 陽光中央競技場</button>
         <button data-m="cross">🔷 十字掩體廣場</button>
       </div>
-      <div class="row"><b>NPC對手(競技場用):</b>
-        <button class="npc active" data-n="2">2人</button>
-        <button class="npc" data-n="4">4人</button>
-      </div>
     </div>
 
     <div class="card">
-      <h3>4. 免費加好友連線對打</h3>
-      <div style="font-size:12px;margin-bottom:6px;">你的房間代碼: <b id="my-id" style="color:#ef4444;">載入中...</b></div>
-      <div class="row">
-        <input id="join-id" placeholder="貼上好友代碼">
-        <button id="join-btn" style="background:#f59e0b;color:#fff;">加入好友</button>
+      <h3>4. 競技場 NPC 對手數量</h3>
+      <div class="row"><b>選擇對手數:</b>
+        <button class="npc active" data-n="2">2 個 NPC</button>
+        <button class="npc" data-n="4">4 個 NPC</button>
+        <button class="npc" data-n="6">6 個 NPC</button>
       </div>
-      <div id="net-msg" style="font-size:12px;color:#10b981;font-weight:bold;"></div>
+      <div style="font-size:12px;color:#64748b;">選「訓練場」時會自動生成 4 個不會動也不會反擊的假人靶子！</div>
     </div>
   </div>
   <button class="play-btn" id="start-btn">進入 3D 競技場！</button>
@@ -140,78 +136,29 @@ document.querySelectorAll('.npc').forEach(b => b.onclick = () => {
   b.classList.add('active'); cfg.npc = +b.dataset.n;
 });
 
-// 安全防斷線載入好友連線庫 (絕不會讓按鈕失效)
-let peer = null, conn = null, enemyP = null;
-(function(){
-  let s = document.createElement('script');
-  s.src = 'https:' + 'https://unpkg.com' + 'peerjs@1.5.2/dist/peerjs.min.js';
-  s.onload = () => {
-    if (window.Peer) {
-      peer = new Peer();
-      peer.on('open', id => document.getElementById('my-id').innerText = id);
-      peer.on('connection', c => { conn = c; document.getElementById('net-msg').innerText = '好友已加入！'; bindConn(); });
-    }
-  };
-  s.onerror = () => document.getElementById('my-id').innerText = '單機訓練模式';
-  document.head.appendChild(s);
-})();
-
-document.getElementById('join-btn').onclick = () => {
-  let id = document.getElementById('join-id').value.trim();
-  if (!id || !peer) return;
-  conn = peer.connect(id); document.getElementById('net-msg').innerText = '已連上好友！'; bindConn();
-};
-function bindConn() {
-  conn.on('data', d => {
-    if (d.t === 'st') enemyP = d.p;
-    if (d.t === 'hit') { p.hp = Math.max(0, p.hp - d.dmg); if (p.hp <= 0) { p.hp = 100; p.x = 2.5; p.y = 2.5; } }
-  });
-}
-
-// 3D 立體網格地圖 (1=亮白外牆, 2=競技場亮藍掩體, 3=亮橘戰術箱)
 const MAPS = {
-  range: [,
- ,
- ,
- ,
- ,
- ,
- ,
- ,
- ,
- ,
-    [1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+  range: [
+    [1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,0,0,0,0,0,0,0,0,0,0,0,0,1],[1,0,0,0,0,0,0,0,0,0,0,0,0,1],
+    [1,0,0,0,2,0,0,0,0,0,0,0,0,1],[1,0,0,0,2,0,0,0,0,0,0,0,0,1],[1,0,0,0,0,0,0,0,0,0,0,0,0,1],
+    [1,0,0,0,2,0,0,0,0,0,0,0,0,1],[1,0,0,0,2,0,0,0,0,0,0,0,0,1],[1,0,0,0,0,0,0,0,0,0,0,0,0,1],
+    [1,0,0,0,0,0,0,0,0,0,0,0,0,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1]
   ],
-  center: [,
- ,
- ,
- ,
- ,
- ,
- ,
- ,
- ,
- ,
- ,
-    [1,1,1,1,1,1,1,1,1,1,1,1]
+  center: [
+    [1,1,1,1,1,1,1,1,1,1,1,1],[1,0,0,0,0,0,0,0,0,0,0,1],[1,0,2,0,0,0,0,0,0,2,0,1],
+    [1,0,0,0,0,0,0,0,0,0,0,1],[1,0,0,0,3,3,3,3,0,0,0,1],[1,0,0,0,3,0,0,3,0,0,0,1],
+    [1,0,0,0,3,0,0,3,0,0,0,1],[1,0,0,0,3,3,3,3,0,0,0,1],[1,0,0,0,0,0,0,0,0,0,0,1],
+    [1,0,2,0,0,0,0,0,0,2,0,1],[1,0,0,0,0,0,0,0,0,0,0,1],[1,1,1,1,1,1,1,1,1,1,1,1]
   ],
-  cross: [,
- ,
- ,
- ,
- ,
- ,
- ,
- ,
- ,
- ,
- ,
-    [1,1,1,1,1,1,1,1,1,1,1,1]
+  cross: [
+    [1,1,1,1,1,1,1,1,1,1,1,1],[1,0,0,0,0,0,0,0,0,0,0,1],[1,0,0,0,0,2,2,0,0,0,0,1],
+    [1,0,0,0,0,2,2,0,0,0,0,1],[1,0,0,0,0,0,0,0,0,0,0,1],[1,0,2,2,0,0,0,0,2,2,0,1],
+    [1,0,2,2,0,0,0,0,2,2,0,1],[1,0,0,0,0,0,0,0,0,0,0,1],[1,0,0,0,0,2,2,0,0,0,0,1],
+    [1,0,0,0,0,2,2,0,0,0,0,1],[1,0,0,0,0,0,0,0,0,0,0,1],[1,1,1,1,1,1,1,1,1,1,1,1]
   ]
 };
 
 let run = false, world = [], npcs = [], tracers = [], nades = [], kills = 0;
-let p = { x: 2.5, y: 5.5, ang: 0, hp: 100, slot: 1, scope: false, anim: 0, draw: 1, spin: 0, last: 0, cd: 0, dash: 0 };
+let p = { x: 2.5, y: 5.5, ang: 0, hp: 100, slot: 1, scope: false, anim: 0, draw: 1, spin: 0, last: 0, dash: 0 };
 let keys = {}, mDown = false;
 
 onkeydown = e => {
@@ -221,19 +168,14 @@ onkeydown = e => {
     p.slot = +e.key; p.draw = 1; p.spin = 0; p.scope = false;
     for (let i=1;i<=4;i++) document.getElementById('sl-'+i).classList.toggle('on', p.slot===i);
   }
-  if (e.code === 'KeyF') p.spin = 1.2; // 耍蝴蝶刀/爪刀轉圈檢視
-  if (e.code === 'Space' && p.dash <= 0) {
-    p.dash = 1.0;
-    moveP(Math.cos(p.ang)*1.3, Math.sin(p.ang)*1.3);
-  }
+  if (e.code === 'KeyF') p.spin = 1.2;
+  if (e.code === 'Space' && p.dash <= 0) { p.dash = 1.0; moveP(Math.cos(p.ang)*1.3, Math.sin(p.ang)*1.3); }
 };
 onkeyup = e => keys[e.code] = false;
 document.addEventListener('pointerlockchange', () => {
   document.getElementById('lock-tip').style.display = (document.pointerLockElement === cv) ? 'none' : 'flex';
 });
-onmousemove = e => {
-  if (document.pointerLockElement === cv) p.ang += e.movementX * (p.scope ? 0.0012 : 0.0025);
-};
+onmousemove = e => { if (document.pointerLockElement === cv) p.ang += e.movementX * (p.scope ? 0.0012 : 0.0025); };
 onmousedown = e => {
   if (document.pointerLockElement !== cv) return;
   if (e.button === 0) { mDown = true; shoot(); }
@@ -244,26 +186,17 @@ oncontextmenu = e => e.preventDefault();
 
 document.getElementById('start-btn').onclick = () => {
   lobby.style.display = 'none'; hud.style.display = 'block';
-  world = MAPS[cfg.map]; npcs = []; kills = 0;
-  p.x = 2.5; p.y = 5.5; p.ang = 0; p.hp = 100;
-  if (cfg.map === 'range') {
-    // 訓練場整齊站立 4 個立體假人靶子
-    [2.5, 4.5, 6.5, 8.5].forEach(yy => npcs.push({ x: 10.5, y: yy, hp: 100, isDummy: true, oy: yy }));
-  } else {
-    for (let i=0; i<cfg.npc; i++) addNPC();
-  }
-  run = true;
-  document.getElementById('lock-tip').style.display = 'flex';
-  requestAnimationFrame(loop);
+  world = MAPS[cfg.map]; npcs = []; kills = 0; p.x = 2.5; p.y = 5.5; p.ang = 0; p.hp = 100;
+  if (cfg.map === 'range') [2.5, 4.5, 6.5, 8.5].forEach(yy => npcs.push({ x: 10.5, y: yy, hp: 100, isDummy: true, oy: yy }));
+  else for (let i=0; i<cfg.npc; i++) addNPC();
+  run = true; document.getElementById('lock-tip').style.display = 'flex'; requestAnimationFrame(loop);
 };
 
 function addNPC(oy) {
   if (cfg.map === 'range') { npcs.push({ x: 10.5, y: oy || 5.5, hp: 100, isDummy: true, oy: oy || 5.5 }); return; }
   for (let t=0; t<50; t++) {
     let rx = Math.floor(Math.random()*(world[0].length-2))+1, ry = Math.floor(Math.random()*(world.length-2))+1;
-    if (world[ry][rx] === 0 && Math.hypot(rx+0.5-p.x, ry+0.5-p.y) > 3) {
-      npcs.push({ x: rx+0.5, y: ry+0.5, hp: 100, cd: 1, dir: 1, isDummy: false }); return;
-    }
+    if (world[ry][rx] === 0 && Math.hypot(rx+0.5-p.x, ry+0.5-p.y) > 3) { npcs.push({ x: rx+0.5, y: ry+0.5, hp: 100, cd: 1, dir: 1, isDummy: false }); return; }
   }
 }
 
@@ -272,76 +205,18 @@ function moveP(dx, dy) {
   if (world[Math.floor(p.y)][Math.floor(p.x+dx+Math.sign(dx)*pad)] === 0) p.x += dx;
   if (world[Math.floor(p.y+dy+Math.sign(dy)*pad)][Math.floor(p.x)] === 0) p.y += dy;
 }
-// 補齊完整 3D 立體地圖陣列
-MAPS.range = [,
- ,
- ,
- ,
- ,
- ,
- ,
- ,
- ,
- ,
-  [1,1,1,1,1,1,1,1,1,1,1,1,1,1]
-];
-MAPS.center = [,
- ,
- ,
- ,
- ,
- ,
- ,
- ,
- ,
- ,
- ,
-  [1,1,1,1,1,1,1,1,1,1,1,1]
-];
-MAPS.cross = [,
- ,
- ,
- ,
- ,
- ,
- ,
- ,
- ,
- ,
- ,
-  [1,1,1,1,1,1,1,1,1,1,1,1]
-];
-
 function shoot() {
-  let now = performance.now();
-  let w = [w1.value, w2.value, w3.value, w4.value][p.slot-1];
-  let sk = [s1.value, s2.value, s3.value, s4.value][p.slot-1];
+  let now = performance.now(), w = [w1.value, w2.value, w3.value, w4.value][p.slot-1], sk = [s1.value, s2.value, s3.value, s4.value][p.slot-1];
   let rates = { rifle:120, sniper:900, shotgun:650, pistol:220, kunai:200, dual:95, knife:300, fist:220, grenade:1000, medkit:900 };
   if (now - p.last < (rates[w] || 200)) return;
   p.last = now; p.anim = 1;
-
-  if (w === 'medkit') {
-    p.hp = Math.min(100, p.hp + 45);
-    return;
-  }
-  if (w === 'grenade') {
-    nades.push({ x:p.x+Math.cos(p.ang)*0.5, y:p.y+Math.sin(p.ang)*0.5, vx:Math.cos(p.ang)*8, vy:Math.sin(p.ang)*8, t:1.4 });
-    return;
-  }
-  if (w === 'knife' || w === 'fist') {
-    p.spin = 0.8;
-    hitScan(p.ang, 2.6, 55, '#fff', sk);
-    return;
-  }
-
-  let pellets = w === 'shotgun' ? 6 : 1;
-  let spread = w === 'shotgun' ? 0.14 : (w === 'dual' ? 0.05 : 0.01);
+  if (w === 'medkit') { p.hp = Math.min(100, p.hp + 45); return; }
+  if (w === 'grenade') { nades.push({ x:p.x+Math.cos(p.ang)*0.5, y:p.y+Math.sin(p.ang)*0.5, vx:Math.cos(p.ang)*8, vy:Math.sin(p.ang)*8, t:1.4 }); return; }
+  if (w === 'knife' || w === 'fist') { p.spin = 0.8; hitScan(p.ang, 2.6, 55, '#fff', sk); return; }
+  let pellets = w === 'shotgun' ? 6 : 1, spread = w === 'shotgun' ? 0.14 : (w === 'dual' ? 0.05 : 0.01);
   let dmg = { rifle:22, sniper:95, shotgun:18, pistol:28, kunai:42, dual:15 }[w] || 20;
   let col = sk === 'hacker' ? '#00ff41' : (sk === 'wing' ? '#fde047' : (sk === 'fox' ? '#fb923c' : '#38bdf8'));
-
-  for (let i = 0; i < pellets; i++) {
-    hitScan(p.ang + (Math.random() - 0.5) * spread, 28, dmg, col, sk);
-  }
+  for (let i = 0; i < pellets; i++) hitScan(p.ang + (Math.random() - 0.5) * spread, 28, dmg, col, sk);
 }
 
 function hitScan(ang, maxR, dmg, col, sk) {
@@ -350,26 +225,14 @@ function hitScan(ang, maxR, dmg, col, sk) {
     let tx = Math.floor(p.x + cos * d), ty = Math.floor(p.y + sin * d);
     if (world[ty] && world[ty][tx] > 0) { dist = d; break; }
   }
-  let targets = [...npcs];
-  if (enemyP) targets.push(enemyP);
-
-  targets.forEach(t => {
+  npcs.forEach(t => {
     let dx = t.x - p.x, dy = t.y - p.y, d = Math.hypot(dx, dy);
     if (d < dist) {
       let diff = Math.abs(ang - Math.atan2(dy, dx));
       if (diff > Math.PI) diff = 2 * Math.PI - diff;
       if (diff < 0.35 / d) {
-        dist = d;
-        if (t.isPeer && conn) conn.send({ t: 'hit', dmg });
-        else {
-          t.hp -= dmg;
-          if (t.hp <= 0) {
-            kills++;
-            let oy = t.oy;
-            npcs = npcs.filter(x => x !== t);
-            setTimeout(() => addNPC(oy), 1200);
-          }
-        }
+        dist = d; t.hp -= dmg;
+        if (t.hp <= 0) { kills++; let oy = t.oy; npcs = npcs.filter(x => x !== t); setTimeout(() => addNPC(oy), 1200); }
       }
     }
   });
@@ -379,169 +242,48 @@ function hitScan(ang, maxR, dmg, col, sk) {
 let lastT = performance.now();
 function loop(now) {
   if (!run) return;
-  let dt = Math.min(0.05, (now - lastT) / 1000);
-  lastT = now;
-
+  let dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
   if (p.anim > 0) p.anim = Math.max(0, p.anim - dt * 5);
   if (p.draw > 0) p.draw = Math.max(0, p.draw - dt * 2.5);
   if (p.spin > 0) p.spin = Math.max(0, p.spin - dt * 1.4);
   if (p.dash > 0) p.dash = Math.max(0, p.dash - dt);
-
-  let spd = p.slot === 3 ? 5.5 : 4.2;
-  let mx = 0, my = 0;
+  let spd = p.slot === 3 ? 5.5 : 4.2, mx = 0, my = 0;
   if (keys['KeyW']) { mx += Math.cos(p.ang); my += Math.sin(p.ang); }
   if (keys['KeyS']) { mx -= Math.cos(p.ang); my -= Math.sin(p.ang); }
   if (keys['KeyA']) { mx += Math.sin(p.ang); my -= Math.cos(p.ang); }
   if (keys['KeyD']) { mx -= Math.sin(p.ang); my += Math.cos(p.ang); }
   let l = Math.hypot(mx, my);
   if (l > 0) moveP((mx / l) * spd * dt, (my / l) * spd * dt);
-
   let curW = [w1.value, w2.value, w3.value, w4.value][p.slot-1];
   if (mDown && (curW === 'rifle' || curW === 'dual' || curW === 'fist')) shoot();
 
-  // 更新手雷
   for (let i = nades.length - 1; i >= 0; i--) {
-    let g = nades[i];
-    g.x += g.vx * dt; g.y += g.vy * dt; g.vx *= 0.92; g.vy *= 0.92; g.t -= dt;
+    let g = nades[i]; g.x += g.vx * dt; g.y += g.vy * dt; g.vx *= 0.92; g.vy *= 0.92; g.t -= dt;
     if (g.t <= 0) {
-      npcs.forEach(n => {
-        if (Math.hypot(n.x - g.x, n.y - g.y) < 3.5) {
-          n.hp -= 90;
-          if (n.hp <= 0) { kills++; let oy = n.oy; npcs = npcs.filter(x => x !== n); setTimeout(() => addNPC(oy), 1200); }
-        }
-      });
+      npcs.forEach(n => { if (Math.hypot(n.x - g.x, n.y - g.y) < 3.5) { n.hp -= 90; if (n.hp <= 0) { kills++; let oy = n.oy; npcs = npcs.filter(x => x !== n); setTimeout(() => addNPC(oy), 1200); } } });
       nades.splice(i, 1);
     }
   }
 
-  // 更新 NPC (訓練場不動假人跳過移動與開火)
   npcs.forEach(n => {
     if (n.isDummy) return;
-    let dx = p.x - n.x, dy = p.y - n.y, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx);
-    let ma = d > 4 ? a : a + (Math.PI / 2) * n.dir;
+    let dx = p.x - n.x, dy = p.y - n.y, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx), ma = d > 4 ? a : a + (Math.PI / 2) * n.dir;
     let nx = n.x + Math.cos(ma) * 2.4 * dt, ny = n.y + Math.sin(ma) * 2.4 * dt;
     if (world[Math.floor(n.y)][Math.floor(nx)] === 0) n.x = nx; else n.dir *= -1;
     if (world[Math.floor(ny)][Math.floor(n.x)] === 0) n.y = ny;
     n.cd -= dt;
-    if (n.cd <= 0 && d < 12) {
-      n.cd = 1.3;
-      p.hp = Math.max(0, p.hp - 7);
-      if (p.hp <= 0) { p.hp = 100; p.x = 2.5; p.y = 5.5; }
-    }
+    if (n.cd <= 0 && d < 12) { n.cd = 1.3; p.hp = Math.max(0, p.hp - 7); if (p.hp <= 0) { p.hp = 100; p.x = 2.5; p.y = 5.5; } }
   });
 
-  for (let i = tracers.length - 1; i >= 0; i--) {
-    tracers[i].life -= dt * 4;
-    if (tracers[i].life <= 0) tracers.splice(i, 1);
-  }
-
-  if (conn && conn.open) conn.send({ t: 'st', p: { x: p.x, y: p.y, hp: p.hp, isPeer: true } });
+  for (let i = tracers.length - 1; i >= 0; i--) { tracers[i].life -= dt * 4; if (tracers[i].life <= 0) tracers.splice(i, 1); }
 
   render3D();
   document.getElementById('hp-bar').style.width = p.hp + '%';
   document.getElementById('hp-txt').innerText = `HP ${Math.ceil(p.hp)} / 100`;
   document.getElementById('kills').innerText = kills;
-  document.getElementById('alive').innerText = npcs.length + (enemyP ? 1 : 0);
+  document.getElementById('alive').innerText = npcs.length;
   requestAnimationFrame(loop);
 }
-
-function render3D() {
-  let W = cv.width, H = cv.height, hH = H / 2;
-
-  // 1. 競爭者明亮天空與競技場地板
-  let sky = ctx.createLinearGradient(0, 0, 0, hH);
-  sky.addColorStop(0, '#38bdf8'); sky.addColorStop(1, '#e0f2fe');
-  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, hH);
-
-  let flr = ctx.createLinearGradient(0, hH, 0, H);
-  flr.addColorStop(0, '#cbd5e1'); flr.addColorStop(1, '#f8fafc');
-  ctx.fillStyle = flr; ctx.fillRect(0, hH, W, hH);
-
-  // 2. 真 3D 光線投射立體牆壁
-  let fov = p.scope ? Math.PI / 6 : Math.PI / 2.6;
-  let rays = Math.floor(W / 3), zBuf = new Array(rays);
-
-  for (let i = 0; i < rays; i++) {
-    let ra = (p.ang - fov / 2) + (i / rays) * fov;
-    let cos = Math.cos(ra), sin = Math.sin(ra), d = 0, wt = 0;
-    while (d < 24) {
-      d += 0.06;
-      let tx = Math.floor(p.x + cos * d), ty = Math.floor(p.y + sin * d);
-      if (!world[ty] || world[ty][tx] > 0) { wt = world[ty] ? world[ty][tx] : 1; break; }
-    }
-    let cd = d * Math.cos(ra - p.ang);
-    zBuf[i] = cd;
-    let wh = Math.min(H * 1.5, H / cd);
-    ctx.fillStyle = wt === 1 ? '#f1f5f9' : (wt === 2 ? '#0284c7' : '#f97316');
-    ctx.fillRect(i * 3, hH - wh / 2, 3.5, wh);
-    ctx.fillStyle = `rgba(15, 23, 42, ${Math.min(0.42, cd / 28)})`;
-    ctx.fillRect(i * 3, hH - wh / 2, 3.5, wh);
-  }
-
-  // 3. 渲染 3D 假人靶子與敵人
-  let ents = [...npcs];
-  if (enemyP) ents.push(enemyP);
-  ents.sort((a, b) => Math.hypot(b.x - p.x, b.y - p.y) - Math.hypot(a.x - p.x, a.y - p.y));
-
-  ents.forEach(e => {
-    let dx = e.x - p.x, dy = e.y - p.y, dist = Math.hypot(dx, dy);
-    let rel = Math.atan2(dy, dx) - p.ang;
-    while (rel < -Math.PI) rel += 2 * Math.PI;
-    while (rel > Math.PI) rel -= 2 * Math.PI;
-    if (Math.abs(rel) < fov * 0.7 && dist > 0.4) {
-      let sx = (0.5 + rel / fov) * W, ri = Math.floor(sx / 3);
-      if (zBuf[ri] && dist < zBuf[ri]) {
-        let sz = H / dist;
-        ctx.fillStyle = e.isDummy ? '#f59e0b' : (e.isPeer ? '#a855f7' : '#ef4444');
-        ctx.beginPath(); ctx.roundRect(sx - sz * 0.22, hH - sz * 0.35, sz * 0.44, sz * 0.75, 10); ctx.fill();
-        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3; ctx.stroke();
-        if (e.isDummy) {
-          ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.arc(sx, hH - sz * 0.05, sz * 0.12, 0, Math.PI * 2); ctx.stroke();
-        }
-        ctx.fillStyle = '#0f172a'; ctx.fillRect(sx - sz * 0.25, hH - sz * 0.5, sz * 0.5, 7);
-        ctx.fillStyle = '#22c55e'; ctx.fillRect(sx - sz * 0.25, hH - sz * 0.5, sz * 0.5 * (e.hp / 100), 7);
-      }
-    }
-  });
-
-  // 4. 子彈軌跡與駭客綠色代碼
-  tracers.forEach(t => {
-    ctx.save(); ctx.strokeStyle = t.col; ctx.lineWidth = t.sk === 'hacker' ? 5 : 3; ctx.globalAlpha = t.life;
-    ctx.beginPath(); ctx.moveTo(W * 0.65, H * 0.7); ctx.lineTo(W / 2, H / 2); ctx.stroke();
-    if (t.sk === 'hacker') {
-      ctx.fillStyle = '#00ff41'; ctx.font = 'bold 16px monospace';
-      ctx.fillText('010110', W / 2 + 15, H / 2 + 25);
-    }
-    ctx.restore();
-  });
-
-  // 5. 繪製第一人稱「雙手與全部武器皮膚」
-  drawFPSWeapon(W, H);
-
-  // 6. 狙擊開鏡遮罩（含電鋸人狐狸手勢！）
-  if (p.scope && p.slot === 1 && w1.value === 'sniper') {
-    ctx.save();
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
-    ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.arc(W / 2, H / 2, H * 0.38, 0, Math.PI * 2, true); ctx.fill();
-    ctx.strokeStyle = s1.value === 'fox' ? '#fb923c' : '#38bdf8'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(W/2 - H*0.38, H/2); ctx.lineTo(W/2 + H*0.38, H/2);
-    ctx.moveTo(W/2, H/2 - H*0.38); ctx.lineTo(W/2, H/2 + H*0.38); ctx.stroke();
-    if (s1.value === 'fox') {
-      ctx.translate(W / 2, H / 2 + H * 0.22);
-      ctx.fillStyle = '#fed7aa'; ctx.strokeStyle = '#ea580c'; ctx.lineWidth = 4;
-      ctx.fillRect(-65, -90, 24, 85); ctx.strokeRect(-65, -90, 24, 85);
-      ctx.fillRect(41, -90, 24, 85); ctx.strokeRect(41, -90, 24, 85);
-      ctx.fillRect(-45, -15, 90, 45); ctx.strokeRect(-45, -15, 90, 45);
-      ctx.fillStyle = '#ea580c'; ctx.font = 'bold 20px sans-serif'; ctx.fillText('🦊 KON!', -38, 55);
-    }
-    ctx.restore();
-  }
-}
-
-function drawFPSWeapon(W, H) {
-  if (p.scope) return;
-  let sk = [s1.value, s2.value, s3.value, s4.value][p.slot-1];
-  let hov = Math.sin(performance.now() / 130) * 7;
 function render3D() {
   let W = cv.width, H = cv.height, hH = H / 2;
   let sky = ctx.createLinearGradient(0, 0, 0, hH); sky.addColorStop(0, '#38bdf8'); sky.addColorStop(1, '#e0f2fe');
@@ -563,8 +305,7 @@ function render3D() {
     ctx.fillRect(i * 3, hH - wh / 2, 3.5, wh);
   }
 
-  let ents = [...npcs]; if (enemyP) ents.push(enemyP);
-  ents.sort((a, b) => Math.hypot(b.x - p.x, b.y - p.y) - Math.hypot(a.x - p.x, a.y - p.y));
+  let ents = [...npcs].sort((a, b) => Math.hypot(b.x - p.x, b.y - p.y) - Math.hypot(a.x - p.x, a.y - p.y));
   ents.forEach(e => {
     let dx = e.x - p.x, dy = e.y - p.y, dist = Math.hypot(dx, dy), rel = Math.atan2(dy, dx) - p.ang;
     while (rel < -Math.PI) rel += 2 * Math.PI; while (rel > Math.PI) rel -= 2 * Math.PI;
@@ -572,7 +313,7 @@ function render3D() {
       let sx = (0.5 + rel / fov) * W, ri = Math.floor(sx / 3);
       if (zBuf[ri] && dist < zBuf[ri]) {
         let sz = H / dist;
-        ctx.fillStyle = e.isDummy ? '#f59e0b' : (e.isPeer ? '#a855f7' : '#ef4444');
+        ctx.fillStyle = e.isDummy ? '#f59e0b' : '#ef4444';
         ctx.beginPath(); ctx.roundRect(sx - sz * 0.22, hH - sz * 0.35, sz * 0.44, sz * 0.75, 10); ctx.fill();
         ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3; ctx.stroke();
         if (e.isDummy) { ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.arc(sx, hH - sz * 0.05, sz * 0.12, 0, Math.PI * 2); ctx.stroke(); }
