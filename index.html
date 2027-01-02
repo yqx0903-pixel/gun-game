@@ -2,40 +2,42 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<title>CS × RIVALS 真 3D 射擊訓練場</title>
+<title>RIVALS 3D - 競爭者畫風全皮膚版</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; font-family: 'Segoe UI', sans-serif; }
-  body { overflow: hidden; background: #0f172a; color: #fff; }
-  #lobby { position: fixed; inset: 0; background: linear-gradient(135deg, #1e293b, #0f172a); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 50; padding: 20px; }
-  h1 { font-size: 34px; font-weight: 900; color: #38bdf8; letter-spacing: 2px; margin-bottom: 6px; }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 820px; width: 100%; margin: 16px 0; }
-  .card { background: rgba(30, 41, 59, 0.9); border: 1px solid #334155; border-radius: 12px; padding: 16px; }
-  .card h3 { font-size: 15px; color: #38bdf8; margin-bottom: 10px; border-bottom: 1px solid #334155; padding-bottom: 6px; }
+  body { overflow: hidden; background: #38bdf8; color: #0f172a; }
+  #lobby { position: fixed; inset: 0; background: linear-gradient(135deg, #f0f9ff 0%, #bae6fd 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 50; padding: 20px; }
+  h1 { font-size: 38px; font-weight: 900; color: #0284c7; text-shadow: 2px 2px 0 #fff; letter-spacing: 2px; margin-bottom: 4px; }
+  .sub { background: #10b981; color: #fff; padding: 4px 14px; border-radius: 20px; font-size: 13px; font-weight: bold; margin-bottom: 12px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 840px; width: 100%; margin: 10px 0; }
+  .card { background: #ffffff; border: 3px solid #e2e8f0; border-radius: 16px; padding: 16px; box-shadow: 0 8px 20px rgba(2,132,199,0.1); }
+  .card h3 { font-size: 15px; color: #0284c7; margin-bottom: 10px; border-bottom: 2px solid #f1f5f9; padding-bottom: 6px; font-weight: 900; }
   .row { display: flex; gap: 8px; margin-bottom: 10px; align-items: center; flex-wrap: wrap; }
-  select, button { padding: 8px 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-weight: bold; cursor: pointer; }
-  button.active { background: #0284c7; border-color: #38bdf8; }
-  .start-btn { background: linear-gradient(90deg, #10b981, #059669); border: none; font-size: 20px; padding: 14px 48px; border-radius: 12px; box-shadow: 0 6px 20px rgba(16,185,129,0.4); }
+  select, button { padding: 8px 12px; border-radius: 10px; border: 2px solid #cbd5e1; background: #f8fafc; color: #0f172a; font-weight: 800; cursor: pointer; transition: 0.15s; }
+  button.active { background: #0284c7; border-color: #0369a1; color: #fff; transform: translateY(-2px); }
+  .start-btn { background: linear-gradient(90deg, #f97316, #ea580c); color: #fff; border: none; font-size: 20px; font-weight: 900; padding: 14px 52px; border-radius: 14px; box-shadow: 0 6px 0 #c2410c; margin-top: 6px; }
+  .start-btn:hover { transform: translateY(-2px); }
   #hud { position: fixed; inset: 0; pointer-events: none; display: none; z-index: 10; }
   #crosshair { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); }
-  .ch { position: absolute; background: #00ff66; box-shadow: 0 0 3px #000; }
-  #scope-overlay { position: fixed; inset: 0; background: radial-gradient(circle, transparent 28%, rgba(0,0,0,0.96) 30%); display: none; }
-  #fox-hands { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); font-size: 120px; display: none; filter: drop-shadow(0 0 15px #f97316); }
-  .bar { position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; }
-  .slot { background: rgba(15,23,42,0.85); border: 2px solid #334155; padding: 8px 16px; border-radius: 8px; font-weight: bold; font-size: 13px; }
-  .slot.on { border-color: #38bdf8; background: #0284c7; }
-  #top-info { position: fixed; top: 20px; left: 20px; background: rgba(15,23,42,0.8); padding: 10px 18px; border-radius: 10px; font-weight: bold; border: 1px solid #334155; }
-  #lock-msg { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 30; cursor: pointer; pointer-events: auto; }
+  .ch { position: absolute; background: #ffffff; border: 1px solid #0f172a; }
+  #scope-overlay { position: fixed; inset: 0; background: radial-gradient(circle, transparent 28%, rgba(15,23,42,0.95) 30%); display: none; }
+  #fox-hands { position: fixed; bottom: -10px; left: 50%; transform: translateX(-50%); font-size: 130px; display: none; filter: drop-shadow(0 0 20px #f97316); }
+  .bar { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; }
+  .slot { background: rgba(255,255,255,0.9); border: 3px solid #cbd5e1; color: #0f172a; padding: 8px 16px; border-radius: 12px; font-weight: 900; font-size: 13px; }
+  .slot.on { border-color: #f97316; background: #fff7ed; color: #ea580c; transform: translateY(-6px); }
+  #top-info { position: fixed; top: 18px; left: 18px; background: rgba(255,255,255,0.92); color: #0f172a; padding: 10px 18px; border-radius: 14px; font-weight: 800; font-size: 13px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+  #lock-msg { position: fixed; inset: 0; background: rgba(15,23,42,0.65); color: #fff; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 30; cursor: pointer; pointer-events: auto; }
 </style>
 </head>
 <body>
 <div id="lobby">
-  <h1>CS × RIVALS 真 3D 訓練場</h1>
-  <div style="color:#94a3b8;font-size:14px;">真正 3D 立體引擎 • 全皮膚 100% 免費解鎖 • 專屬皮膚光流</div>
+  <h1>RIVALS 3D 競爭者競技場</h1>
+  <div class="sub">無商城 • 全皮膚免費解鎖 • 遊戲內按 B 隨時換槍</div>
   <div class="grid">
     <div class="card">
-      <h3>1. 主武器 & 副武器 (全皮膚免費)</h3>
+      <h3>1. 主武器 & 副武器皮膚</h3>
       <div class="row"><b>[1]主武:</b>
-        <select id="w1"><option value="rifle">步槍 (全自動)</option><option value="sniper">狙擊槍 (右鍵開鏡)</option><option value="shotgun">散彈槍</option></select>
+        <select id="w1"><option value="rifle">突擊步槍</option><option value="sniper">重型狙擊(右鍵開鏡)</option><option value="shotgun">戰術散彈槍</option></select>
         <select id="s1">
           <option value="hacker">步槍-駭客綠碼</option>
           <option value="tech">步槍-白色科技碎片</option>
@@ -45,7 +47,7 @@
         </select>
       </div>
       <div class="row"><b>[2]副武:</b>
-        <select id="w2"><option value="pistol">手槍</option><option value="kunai">苦無</option><option value="dual">雙槍</option></select>
+        <select id="w2"><option value="pistol">戰術手槍</option><option value="kunai">忍者苦無</option><option value="dual">雙持衝鋒</option></select>
         <select id="s2">
           <option value="finger">手槍-手指氣功</option>
           <option value="techbox">手槍-變形科技盒</option>
@@ -55,9 +57,9 @@
       </div>
     </div>
     <div class="card">
-      <h3>2. 近戰 & 道具 + 場地模式</h3>
+      <h3>2. 近戰 & 道具 + 競技場模式</h3>
       <div class="row"><b>[3]近戰:</b>
-        <select id="w3"><option value="knife">小刀 (按F耍刀)</option><option value="fist">拳頭</option></select>
+        <select id="w3"><option value="knife">戰術小刀(按F耍刀)</option><option value="fist">格鬥拳套</option></select>
         <select id="s3">
           <option value="butterfly">小刀-蝴蝶刀</option>
           <option value="karambit">小刀-爪刀轉圈</option>
@@ -65,7 +67,7 @@
         </select>
       </div>
       <div class="row"><b>[4]道具:</b>
-        <select id="w4"><option value="grenade">黃金手雷</option><option value="medkit">醫療包(吃餅乾/飲料)</option></select>
+        <select id="w4"><option value="grenade">黃金手雷</option><option value="medkit">醫療補給(餅乾/飲料)</option></select>
         <select id="s4">
           <option value="goldnade">懸浮黃金手雷</option>
           <option value="cookie">吃巧克力餅乾</option>
@@ -73,36 +75,30 @@
         </select>
       </div>
       <div class="row" id="modes">
-        <b>模式:</b>
-        <button class="active" data-m="range">🎯 CS 3D 假人訓練場</button>
-        <button data-m="bot">🤖 3D 機器人實戰</button>
+        <b>場地:</b>
+        <button class="active" data-m="range">🎯 競爭者訓練場(不動假人)</button>
+        <button data-m="bot">⚡ 競技場機器人對決</button>
       </div>
     </div>
   </div>
-  <button class="start-btn" id="btn-start">進入真 3D 戰場</button>
+  <button class="start-btn" id="btn-start">進入競爭者競技場！</button>
 </div>
 
 <div id="hud">
   <div id="scope-overlay"></div>
   <div id="fox-hands">🦊</div>
   <div id="crosshair">
-    <div class="ch" style="width:16px;height:2px;left:-8px;top:-1px;"></div>
-    <div class="ch" style="width:2px;height:16px;left:-1px;top:-8px;"></div>
+    <div class="ch" style="width:16px;height:3px;left:-8px;top:-1.5px;"></div>
+    <div class="ch" style="width:3px;height:16px;left:-1.5px;top:-8px;"></div>
   </div>
-  <div id="top-info">擊殺數: <span id="kills" style="color:#38bdf8;">0</span> | <b>WASD</b>移動 <b>空白</b>跳躍 <b>左鍵</b>射擊 <b>右鍵</b>開鏡 <b>F</b>耍刀 <b>1~4</b>換武</div>
+  <div id="top-info">擊殺數: <span id="kills" style="color:#f97316;font-size:16px;">0</span> | <b>WASD</b>移動 <b>Shift</b>滑鏟衝刺 <b>空白</b>跳躍 <b>F</b>耍刀 <b>B</b>換皮膚</div>
   <div class="bar">
     <div class="slot on" id="sl-1">[1] 主武器</div>
     <div class="slot" id="sl-2">[2] 副武器</div>
     <div class="slot" id="sl-3">[3] 近戰</div>
     <div class="slot" id="sl-4">[4] 道具</div>
-  </div>
-  <div id="lock-msg" onclick="document.body.requestPointerLock()">
-    <h2 style="font-size:30px;margin-bottom:10px;">點擊畫面鎖定 3D 準星</h2>
-    <p style="color:#94a3b8;">移動滑鼠環顧四周 • 按 ESC 可暫時解鎖</p>
-  </div>
-</div>
-<script>
-// 安全載入 Three.js 3D 引擎 (防網址截斷寫法)
+  </div><script>
+// 安全載入 Three.js 3D 引擎
 (function(){
   var s = document.createElement('script');
   s.src = 'ht' + 'tps:/' + '/cdn.js' + 'delivr.net/np' + 'm/three@0.128.0/build/three.min.js';
@@ -116,40 +112,61 @@ document.querySelectorAll('#modes button').forEach(b => b.onclick = () => {
   b.classList.add('active'); mode = b.dataset.m;
 });
 
-let scene, camera, renderer, weaponHolder, extraParts = [], dummies = [], beams = [];
+let scene, camera, renderer, weaponHolder, extraParts = [], dummies = [], beams = [], jumpPads = [];
 
 function init3D() {
   scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x87ceeb);
-  scene.fog = new THREE.Fog(0x87ceeb, 20, 85);
+  // 競爭者招牌：明亮晴空藍 + 清爽白霧
+  scene.background = new THREE.Color(0x38bdf8);
+  scene.fog = new THREE.Fog(0xbae6fd, 25, 95);
 
-  camera = new THREE.PerspectiveCamera(75, innerWidth / innerHeight, 0.1, 100);
+  camera = new THREE.PerspectiveCamera(78, innerWidth / innerHeight, 0.1, 120);
   renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setSize(innerWidth, innerHeight);
   renderer.shadowMap.enabled = true;
   document.body.appendChild(renderer.domElement);
 
-  scene.add(new THREE.AmbientLight(0xffffff, 0.65));
-  const sun = new THREE.DirectionalLight(0xffffff, 0.9);
-  sun.position.set(20, 35, 20); sun.castShadow = true;
+  // 明亮三點打光，消除暗部陰影
+  scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.75);
+  sun.position.set(18, 40, 22); sun.castShadow = true;
   scene.add(sun);
 
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshStandardMaterial({ color: 0xd1d5db }));
+  // 競爭者招牌純白競技場地板 + 淺藍幾何格線
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(76, 76), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 }));
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true;
   scene.add(floor);
-  scene.add(new THREE.GridHelper(80, 40, 0x64748b, 0x94a3b8));
+  scene.add(new THREE.GridHelper(76, 38, 0x38bdf8, 0xe2e8f0));
 
-  const wallMat = new THREE.MeshStandardMaterial({ color: 0x475569 });
-  const boxMat = new THREE.MeshStandardMaterial({ color: 0xd97706 });
-  const addBox = (x, y, z, w, h, d, mat) => {
+  // 競爭者高對比積木建築材質 (純白外牆、亮藍掩體、亮橘高台、翡翠綠彈跳墊)
+  const whiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff });
+  const blueMat = new THREE.MeshStandardMaterial({ color: 0x0284c7 });
+  const orangeMat = new THREE.MeshStandardMaterial({ color: 0xf97316 });
+  const padMat = new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x059669, emissiveIntensity: 0.4 });
+
+  const addBlock = (x, y, z, w, h, d, mat, rotX = 0) => {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-    m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true;
-    scene.add(m);
+    m.position.set(x, y, z); m.rotation.x = rotX;
+    m.castShadow = true; m.receiveShadow = true;
+    scene.add(m); return m;
   };
-  addBox(0, 3, -30, 60, 6, 1, wallMat); addBox(0, 3, 30, 60, 6, 1, wallMat);
-  addBox(-30, 3, 0, 1, 6, 60, wallMat); addBox(30, 3, 0, 1, 6, 60, wallMat);
-  addBox(-6, 1, -8, 2.5, 2, 2.5, boxMat); addBox(6, 1, -12, 3, 2, 2, boxMat);
-  addBox(0, 1.5, -18, 4, 3, 2, boxMat);
+
+  // 競技場明亮四面圍牆 + 頂部亮藍飾條
+  addBlock(0, 3, -34, 68, 6, 1.5, whiteMat); addBlock(0, 6.2, -34, 68, 0.5, 1.7, blueMat);
+  addBlock(0, 3, 34, 68, 6, 1.5, whiteMat);  addBlock(0, 6.2, 34, 68, 0.5, 1.7, blueMat);
+  addBlock(-34, 3, 0, 1.5, 6, 68, whiteMat); addBlock(-34, 6.2, 0, 1.7, 0.5, 68, blueMat);
+  addBlock(34, 3, 0, 1.5, 6, 68, whiteMat);  addBlock(34, 6.2, 0, 1.7, 0.5, 68, blueMat);
+
+  // 競爭者經典對稱掩體、中央高台與斜坡
+  addBlock(0, 1.2, -16, 10, 2.4, 4, blueMat);
+  addBlock(-10, 1, -8, 3.5, 2, 2.5, orangeMat);
+  addBlock(10, 1, -8, 3.5, 2, 2.5, orangeMat);
+  addBlock(-7, 1.5, 4, 2.5, 3, 2.5, whiteMat);
+  addBlock(7, 1.5, 4, 2.5, 3, 2.5, whiteMat);
+
+  // 兩個綠色彈跳墊 (踩上去會高飛！)
+  jumpPads.push(addBlock(-14, 0.15, -2, 3, 0.3, 3, padMat));
+  jumpPads.push(addBlock(14, 0.15, -2, 3, 0.3, 3, padMat));
 
   weaponHolder = new THREE.Group();
   camera.add(weaponHolder);
@@ -157,46 +174,88 @@ function init3D() {
   animate();
 }
 
+// 建立《競爭者》風格方塊人形假人 (頭 + 身體 + 雙手 + 雙腿)
 function spawnDummy(x, z) {
   const grp = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.4, 0.5), new THREE.MeshStandardMaterial({ color: mode === 'range' ? 0xf59e0b : 0xef4444 }));
-  body.position.y = 1.1; body.castShadow = true;
+  const teamCol = mode === 'range' ? 0xf97316 : 0xef4444;
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.1, 0.45), new THREE.MeshStandardMaterial({ color: teamCol }));
+  torso.position.y = 1.25; torso.castShadow = true;
   const head = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 0.55), new THREE.MeshStandardMaterial({ color: 0xfed7aa }));
   head.position.y = 2.15; head.castShadow = true;
-  grp.add(body, head);
+  const legMat = new THREE.MeshStandardMaterial({ color: 0x1e293b });
+  const legL = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.7, 0.4), legMat); legL.position.set(-0.22, 0.35, 0);
+  const legR = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.7, 0.4), legMat); legR.position.set(0.22, 0.35, 0);
+  const armMat = new THREE.MeshStandardMaterial({ color: 0xfed7aa });
+  const armL = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.9, 0.28), armMat); armL.position.set(-0.6, 1.3, 0);
+  const armR = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.9, 0.28), armMat); armR.position.set(0.6, 1.3, 0);
+
+  grp.add(torso, head, legL, legR, armL, armR);
   grp.position.set(x, 0, z);
   grp.userData = { hp: 100, ox: x, oz: z, dir: 1 };
   scene.add(grp);
   dummies.push(grp);
 }
 
+// 多零件精緻 3D 武器 + 第一人稱方塊雙手模型
 function build3DWeapon(slot) {
   while (weaponHolder.children.length) weaponHolder.remove(weaponHolder.children[0]);
   extraParts = [];
   const sk = [s1.value, s2.value, s3.value, s4.value][slot - 1];
-  const make = (w, h, d, col, x, y, z) => {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color: col }));
+  const make = (w, h, d, col, x, y, z, glow = false) => {
+    const mat = glow ? new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.7 }) : new THREE.MeshStandardMaterial({ color: col });
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
     m.position.set(x, y, z); weaponHolder.add(m); return m;
   };
+  // 競爭者招牌：第一人稱方塊右手臂與左手輔助握持
+  make(0.14, 0.14, 0.42, 0xfed7aa, 0.32, -0.34, -0.32);
+
   if (slot === 1) {
-    if (sk === 'hacker') { make(0.12, 0.16, 0.75, 0x052e16, 0.3, -0.25, -0.5); make(0.13, 0.04, 0.76, 0x00ff41, 0.3, -0.22, -0.5); }
-    else if (sk === 'tech') { make(0.12, 0.16, 0.75, 0xf8fafc, 0.3, -0.25, -0.5); extraParts.push(make(0.05, 0.05, 0.15, 0x38bdf8, 0.42, -0.15, -0.55)); }
-    else if (sk === 'wing') { make(0.1, 0.14, 0.95, 0xffffff, 0.3, -0.25, -0.6); extraParts.push(make(0.45, 0.02, 0.25, 0xfef08a, 0.05, -0.2, -0.5)); }
-    else if (sk === 'fox') { make(0.16, 0.16, 0.3, 0xfed7aa, 0.3, -0.25, -0.4); make(0.05, 0.22, 0.05, 0xfed7aa, 0.24, -0.1, -0.45); make(0.05, 0.22, 0.05, 0xfed7aa, 0.36, -0.1, -0.45); }
-    else if (sk === 'handbox') { make(0.24, 0.24, 0.45, 0xf97316, 0.3, -0.25, -0.45); }
+    make(0.13, 0.13, 0.35, 0xfed7aa, -0.05, -0.32, -0.45); // 左手托槍
+    if (sk === 'hacker') {
+      make(0.11, 0.15, 0.72, 0x052e16, 0.28, -0.22, -0.52);
+      make(0.12, 0.03, 0.74, 0x00ff41, 0.28, -0.18, -0.52, true); // 駭客發光綠條
+      make(0.06, 0.16, 0.12, 0x00ff41, 0.28, -0.34, -0.48, true); // 綠色彈匣
+    } else if (sk === 'tech') {
+      make(0.11, 0.15, 0.72, 0xffffff, 0.28, -0.22, -0.52);
+      make(0.07, 0.06, 0.22, 0x38bdf8, 0.28, -0.11, -0.48, true); // 全息瞄準鏡
+      extraParts.push(make(0.04, 0.04, 0.16, 0x38bdf8, 0.42, -0.12, -0.55, true), make(0.04, 0.04, 0.16, 0x38bdf8, 0.14, -0.12, -0.55, true));
+    } else if (sk === 'wing') {
+      make(0.09, 0.13, 0.98, 0xffffff, 0.28, -0.22, -0.62);
+      make(0.08, 0.08, 0.3, 0xfacc15, 0.28, -0.11, -0.52); // 黃金狙擊鏡
+      extraParts.push(make(0.55, 0.02, 0.28, 0xfef08a, 0.02, -0.18, -0.5, true)); // 展開光翼
+    } else if (sk === 'fox') {
+      make(0.16, 0.16, 0.26, 0xfed7aa, 0.28, -0.22, -0.42);
+      make(0.04, 0.22, 0.04, 0xfed7aa, 0.22, -0.06, -0.46); make(0.04, 0.22, 0.04, 0xfed7aa, 0.34, -0.06, -0.46); // 狐狸雙耳
+      make(0.12, 0.07, 0.18, 0xf97316, 0.28, -0.18, -0.55, true); // 狐狸火光吻部
+    } else if (sk === 'handbox') {
+      make(0.24, 0.22, 0.48, 0xf97316, 0.28, -0.22, -0.46);
+      make(0.07, 0.07, 0.5, 0x0f172a, 0.22, -0.2, -0.48); make(0.07, 0.07, 0.5, 0x0f172a, 0.34, -0.2, -0.48); // 雙管砲口
+    }
   } else if (slot === 2) {
-    if (sk === 'finger') { make(0.14, 0.14, 0.25, 0xfed7aa, 0.3, -0.25, -0.4); make(0.04, 0.04, 0.25, 0xfed7aa, 0.3, -0.21, -0.55); }
-    else if (sk === 'techbox') { make(0.14, 0.16, 0.35, 0xe2e8f0, 0.3, -0.25, -0.45); }
-    else if (sk === 'painkunai') { extraParts.push(make(0.04, 0.04, 0.35, 0xdc2626, 0.22, -0.2, -0.5), make(0.04, 0.04, 0.35, 0xdc2626, 0.38, -0.2, -0.5)); }
-    else if (sk === 'bacteria') { extraParts.push(make(0.1, 0.14, 0.35, 0x84cc16, -0.3, -0.25, -0.45), make(0.1, 0.14, 0.35, 0x84cc16, 0.3, -0.25, -0.45)); }
+    if (sk === 'finger') {
+      make(0.14, 0.14, 0.22, 0xfed7aa, 0.28, -0.22, -0.42);
+      make(0.04, 0.04, 0.24, 0x38bdf8, 0.28, -0.18, -0.58, true); // 氣功食指
+    } else if (sk === 'techbox') {
+      make(0.13, 0.15, 0.36, 0xe2e8f0, 0.28, -0.22, -0.46);
+      make(0.14, 0.03, 0.38, 0x818cf8, 0.28, -0.16, -0.46, true);
+    } else if (sk === 'painkunai') {
+      extraParts.push(make(0.04, 0.02, 0.38, 0xef4444, 0.18, -0.16, -0.52, true), make(0.04, 0.02, 0.38, 0xef4444, 0.38, -0.16, -0.52, true));
+    } else if (sk === 'bacteria') {
+      make(0.13, 0.13, 0.35, 0xfed7aa, -0.32, -0.34, -0.32); // 雙持左手
+      extraParts.push(make(0.1, 0.13, 0.36, 0x84cc16, -0.3, -0.22, -0.46, true), make(0.1, 0.13, 0.36, 0x84cc16, 0.3, -0.22, -0.46, true));
+    }
   } else if (slot === 3) {
-    if (sk === 'butterfly') { extraParts.push(make(0.03, 0.05, 0.4, 0x38bdf8, 0.3, -0.25, -0.45)); }
-    else if (sk === 'karambit') { extraParts.push(make(0.03, 0.12, 0.28, 0xa855f7, 0.3, -0.25, -0.45)); }
-    else if (sk === 'wolverine') { make(0.16, 0.14, 0.25, 0xfed7aa, 0.3, -0.25, -0.4); [-0.05,0,0.05].forEach(ox => make(0.015, 0.02, 0.38, 0xe2e8f0, 0.3+ox, -0.22, -0.6)); }
+    if (sk === 'butterfly') {
+      extraParts.push(make(0.02, 0.05, 0.42, 0x06b6d4, 0.28, -0.2, -0.48, true), make(0.05, 0.03, 0.26, 0x0f172a, 0.28, -0.24, -0.35));
+    } else if (sk === 'karambit') {
+      extraParts.push(make(0.02, 0.12, 0.3, 0xc084fc, 0.28, -0.2, -0.48, true), make(0.08, 0.08, 0.08, 0xa855f7, 0.28, -0.22, -0.36));
+    } else if (sk === 'wolverine') {
+      [-0.05, 0, 0.05].forEach(ox => make(0.015, 0.02, 0.42, 0xf1f5f9, 0.28 + ox, -0.2, -0.62, true));
+    }
   } else if (slot === 4) {
-    if (sk === 'goldnade') { extraParts.push(make(0.15, 0.15, 0.15, 0xfacc15, 0.3, -0.22, -0.45)); }
-    else if (sk === 'cookie') { make(0.18, 0.04, 0.18, 0xd97706, 0.3, -0.22, -0.45); }
-    else if (sk === 'soda') { make(0.12, 0.22, 0.12, 0x06b6d4, 0.3, -0.22, -0.45); }
+    if (sk === 'goldnade') { extraParts.push(make(0.16, 0.18, 0.16, 0xfacc15, 0.28, -0.18, -0.46, true)); }
+    else if (sk === 'cookie') { make(0.2, 0.04, 0.2, 0xd97706, 0.28, -0.18, -0.46); }
+    else if (sk === 'soda') { make(0.12, 0.24, 0.12, 0x22d3ee, 0.28, -0.18, -0.46, true); }
   }
 }
 const SKIN_GLOW = {
@@ -207,18 +266,27 @@ const SKIN_GLOW = {
 };
 
 function spawnBeam(col, isMelee) {
-  const start = new THREE.Vector3(0.25, -0.2, -0.5).applyMatrix4(camera.matrixWorld);
-  const end = new THREE.Vector3(isMelee ? -0.4 : 0, isMelee ? 0.2 : 0, isMelee ? -2.5 : -35).applyMatrix4(camera.matrixWorld);
-  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([start, end]), new THREE.LineBasicMaterial({ color: col }));
-  scene.add(line); beams.push({ line, life: 12 });
+  const start = new THREE.Vector3(0.28, -0.2, -0.5).applyMatrix4(camera.matrixWorld);
+  const end = new THREE.Vector3(isMelee ? -0.45 : 0, isMelee ? 0.15 : 0, isMelee ? -2.8 : -40).applyMatrix4(camera.matrixWorld);
+  // 加粗發光光束管線，競爭者風格更醒目！
+  const dist = start.distanceTo(end);
+  const geo = new THREE.CylinderGeometry(isMelee ? 0.04 : 0.025, isMelee ? 0.04 : 0.025, dist, 6);
+  geo.rotateX(Math.PI / 2);
+  const mat = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.9 });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.position.copy(start).lerp(end, 0.5);
+  mesh.lookAt(end);
+  scene.add(mesh);
+  beams.push({ mesh, life: 10 });
 }
 
-let slot = 1, yaw = 0, pitch = 0, vy = 0, onGround = true, recoil = 0, spinAnim = 0, scoped = false, lastFire = 0;
+let slot = 1, yaw = 0, pitch = 0, vy = 0, onGround = true, recoil = 0, spinAnim = 0, scoped = false, lastFire = 0, slideTimer = 0;
 let keys = {}, mDown = false;
 
 function switchSlot(s) {
   slot = s; scoped = false; document.getElementById('scope-overlay').style.display = 'none';
-  document.getElementById('fox-hands').style.display = 'none'; camera.fov = 75; camera.updateProjectionMatrix();
+  document.getElementById('fox-hands').style.display = 'none'; camera.fov = 78; camera.updateProjectionMatrix();
+  weaponHolder.visible = true;
   for (let i = 1; i <= 4; i++) document.getElementById('sl-' + i).classList.toggle('on', slot === i);
   build3DWeapon(s);
 }
@@ -228,10 +296,22 @@ onkeydown = e => {
   if (!run) return;
   if (['1', '2', '3', '4'].includes(e.key)) switchSlot(+e.key);
   if (e.code === 'KeyF') spinAnim = 30;
-  if (e.code === 'Space' && onGround) { vy = 0.22; onGround = false; }
+  if (e.code === 'Space' && onGround) { vy = 0.24; onGround = false; }
+  // 競爭者招牌：Shift 鍵高速滑鏟衝刺！
+  if ((e.code === 'ShiftLeft' || e.code === 'ShiftRight') && slideTimer <= 0) {
+    slideTimer = 22;
+  }
+  // 按 B 鍵隨時叫出軍火庫換皮膚！
+  if (e.code === 'KeyB') {
+    run = false;
+    if (document.pointerLockElement) document.exitPointerLock();
+    document.getElementById('hud').style.display = 'none';
+    document.getElementById('lobby').style.display = 'flex';
+  }
 };
 onkeyup = e => keys[e.code] = false;
 document.addEventListener('pointerlockchange', () => {
+  if (!run) return;
   document.getElementById('lock-msg').style.display = (document.pointerLockElement === document.body) ? 'none' : 'flex';
 });
 onmousemove = e => {
@@ -248,7 +328,7 @@ onmousedown = e => {
     document.getElementById('scope-overlay').style.display = scoped ? 'block' : 'none';
     document.getElementById('fox-hands').style.display = (scoped && s1.value === 'fox') ? 'block' : 'none';
     weaponHolder.visible = !scoped;
-    camera.fov = scoped ? 25 : 75; camera.updateProjectionMatrix();
+    camera.fov = scoped ? 24 : 78; camera.updateProjectionMatrix();
   }
 };
 onmouseup = e => { if (e.button === 0) mDown = false; };
@@ -258,7 +338,7 @@ function fire3D() {
   const now = performance.now(), w = [w1.value, w2.value, w3.value, w4.value][slot - 1], sk = [s1.value, s2.value, s3.value, s4.value][slot - 1];
   const cd = { rifle: 110, sniper: 850, shotgun: 600, pistol: 200, kunai: 180, dual: 90, knife: 280, fist: 200, grenade: 800, medkit: 600 }[w] || 200;
   if (now - lastFire < cd) return;
-  lastFire = now; recoil = 0.12;
+  lastFire = now; recoil = 0.14;
 
   const glowCol = SKIN_GLOW[sk] || 0x38bdf8;
   spawnBeam(glowCol, w === 'knife' || w === 'fist');
@@ -267,7 +347,7 @@ function fire3D() {
   const raycaster = new THREE.Raycaster();
   raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
   const hits = raycaster.intersectObjects(dummies, true);
-  const maxD = (w === 'knife' || w === 'fist') ? 3.5 : 60;
+  const maxD = (w === 'knife' || w === 'fist') ? 3.8 : 65;
   if (hits.length > 0 && hits[0].distance <= maxD) {
     let target = hits[0].object.parent;
     const dmg = { rifle: 25, sniper: 100, shotgun: 85, pistol: 35, kunai: 50, dual: 18, knife: 60, fist: 45 }[w] || 25;
@@ -278,7 +358,7 @@ function fire3D() {
       kills++; document.getElementById('kills').innerText = kills;
       const { ox, oz } = target.userData;
       scene.remove(target); dummies = dummies.filter(d => d !== target);
-      setTimeout(() => spawnDummy(ox, oz), 1200);
+      setTimeout(() => spawnDummy(ox, oz), 1000);
     }
   }
 }
@@ -287,49 +367,74 @@ document.getElementById('btn-start').onclick = () => {
   if (!window.THREE || !scene) return alert('3D 引擎正在啟動中，請等 1 秒再按一次！');
   document.getElementById('lobby').style.display = 'none';
   document.getElementById('hud').style.display = 'block';
-  camera.position.set(0, 1.7, 10);
-  dummies.forEach(d => scene.remove(d)); dummies = [];
-  [-9, -3, 3, 9].forEach(x => spawnDummy(x, -15));
-  switchSlot(1); run = true;
+  document.getElementById('lock-msg').style.display = 'flex';
+  if (dummies.length === 0) {
+    [-11, -4, 4, 11].forEach(x => spawnDummy(x, -12));
+  }
+  switchSlot(slot); run = true;
 };
 
 function animate() {
   requestAnimationFrame(animate);
   if (!run) return;
   camera.rotation.order = 'YXZ'; camera.rotation.y = yaw; camera.rotation.x = pitch;
-  const spd = slot === 3 ? 0.16 : 0.12;
+
+  let spd = slot === 3 ? 0.17 : 0.13;
+  if (slideTimer > 0) { slideTimer--; spd = 0.32; } // 滑鏟衝刺加速
+
   const fwd = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
   const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
-  if (keys['KeyW']) camera.position.addScaledVector(fwd, spd);
-  if (keys['KeyS']) camera.position.addScaledVector(fwd, -spd);
-  if (keys['KeyA']) camera.position.addScaledVector(right, -spd);
-  if (keys['KeyD']) camera.position.addScaledVector(right, spd);
+  let moving = false;
+  if (keys['KeyW']) { camera.position.addScaledVector(fwd, spd); moving = true; }
+  if (keys['KeyS']) { camera.position.addScaledVector(fwd, -spd); moving = true; }
+  if (keys['KeyA']) { camera.position.addScaledVector(right, -spd); moving = true; }
+  if (keys['KeyD']) { camera.position.addScaledVector(right, spd); moving = true; }
+  if (slideTimer > 0 && !moving) camera.position.addScaledVector(fwd, spd);
 
-  camera.position.x = Math.max(-28, Math.min(28, camera.position.x));
-  camera.position.z = Math.max(-28, Math.min(28, camera.position.z));
+  camera.position.x = Math.max(-32, Math.min(32, camera.position.x));
+  camera.position.z = Math.max(-32, Math.min(32, camera.position.z));
+
+  // 踩到綠色彈跳墊高飛！
+  jumpPads.forEach(pad => {
+    if (Math.hypot(camera.position.x - pad.position.x, camera.position.z - pad.position.z) < 2.2 && camera.position.y <= 1.8) {
+      vy = 0.42; onGround = false;
+    }
+  });
+
+  const targetEyeH = slideTimer > 0 ? 1.0 : 1.75; // 滑鏟時視角壓低！
   camera.position.y += vy;
-  if (camera.position.y > 1.7) vy -= 0.012;
-  else { camera.position.y = 1.7; vy = 0; onGround = true; }
+  if (camera.position.y > targetEyeH) vy -= 0.013;
+  else { camera.position.y = targetEyeH; vy = 0; onGround = true; }
 
   const curW = [w1.value, w2.value, w3.value, w4.value][slot - 1];
   if (mDown && (curW === 'rifle' || curW === 'dual' || curW === 'fist')) fire3D();
 
-  recoil *= 0.82; weaponHolder.position.z = recoil;
-  if (spinAnim > 0) { spinAnim--; weaponHolder.rotation.x = spinAnim * 0.4; }
+  // 競爭者招牌：武器走路搖擺 + 後座力 + 耍刀旋轉
+  recoil *= 0.8;
+  const bob = moving ? Math.sin(performance.now() * 0.012) * 0.02 : 0;
+  weaponHolder.position.set(bob, Math.abs(bob) * -0.5, recoil);
+  if (spinAnim > 0) { spinAnim--; weaponHolder.rotation.x = spinAnim * 0.45; }
   else weaponHolder.rotation.x = 0;
   extraParts.forEach((pt, i) => { pt.position.y += Math.sin(performance.now() * 0.008 + i) * 0.0015; });
 
   if (mode === 'bot') {
     dummies.forEach(d => {
-      d.position.x += 0.05 * d.userData.dir;
-      if (Math.abs(d.position.x) > 14) d.userData.dir *= -1;
+      d.position.x += 0.06 * d.userData.dir;
+      if (Math.abs(d.position.x) > 15) d.userData.dir *= -1;
     });
   }
   for (let i = beams.length - 1; i >= 0; i--) {
-    if (--beams[i].life <= 0) { scene.remove(beams[i].line); beams.splice(i, 1); }
+    beams[i].mesh.material.opacity = beams[i].life / 10;
+    if (--beams[i].life <= 0) { scene.remove(beams[i].mesh); beams.splice(i, 1); }
   }
   renderer.render(scene, camera);
 }
 </script>
 </body>
 </html>
+
+  <div id="lock-msg" onclick="document.body.requestPointerLock()">
+    <h2 style="font-size:30px;margin-bottom:8px;">點擊畫面鎖定準星並開戰！</h2>
+    <p style="color:#e2e8f0;">按 B 鍵可隨時打開軍火庫換皮膚 • 按 ESC 解鎖滑鼠</p>
+  </div>
+</div>
