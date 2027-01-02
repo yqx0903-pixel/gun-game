@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<title>RIVALS 3D - 第一人稱全皮膚競技場</title>
+<title>RIVALS 3D - 純單機全皮膚競技場</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; font-family: 'Segoe UI', sans-serif; }
   body { background: #0f172a; overflow: hidden; color: #fff; }
@@ -35,8 +35,8 @@
 </head>
 <body>
 <div id="lobby">
-  <h1>RIVALS 3D 競技場</h1>
-  <div style="font-size:13px;font-weight:bold;color:#475569;">第一人稱 3D 視角 • 全皮膚 100% 免費解鎖 • 內建不動假人訓練場</div>
+  <h1>RIVALS 3D 純單機競技場</h1>
+  <div style="font-size:13px;font-weight:bold;color:#475569;">免連線載入 • 第一人稱 3D 視角 • 全皮膚 100% 免費解鎖</div>
   <div class="grid">
     <div class="card">
       <h3>1. 主武器 & 副武器皮膚</h3>
@@ -97,7 +97,7 @@
         <button class="npc" data-n="4">4 個 NPC</button>
         <button class="npc" data-n="6">6 個 NPC</button>
       </div>
-      <div style="font-size:12px;color:#64748b;">選「訓練場」時會自動生成 4 個不會動也不會反擊的假人靶子！</div>
+      <div style="font-size:12px;color:#059669;font-weight:bold;">✓ 純單機模式已就緒，點下方綠色按鈕直接開打！</div>
     </div>
   </div>
   <button class="play-btn" id="start-btn">進入 3D 競技場！</button>
@@ -205,6 +205,7 @@ function moveP(dx, dy) {
   if (world[Math.floor(p.y)][Math.floor(p.x+dx+Math.sign(dx)*pad)] === 0) p.x += dx;
   if (world[Math.floor(p.y+dy+Math.sign(dy)*pad)][Math.floor(p.x)] === 0) p.y += dy;
 }
+
 function shoot() {
   let now = performance.now(), w = [w1.value, w2.value, w3.value, w4.value][p.slot-1], sk = [s1.value, s2.value, s3.value, s4.value][p.slot-1];
   let rates = { rifle:120, sniper:900, shotgun:650, pistol:220, kunai:200, dual:95, knife:300, fist:220, grenade:1000, medkit:900 };
@@ -284,6 +285,7 @@ function loop(now) {
   document.getElementById('alive').innerText = npcs.length;
   requestAnimationFrame(loop);
 }
+
 function render3D() {
   let W = cv.width, H = cv.height, hH = H / 2;
   let sky = ctx.createLinearGradient(0, 0, 0, hH); sky.addColorStop(0, '#38bdf8'); sky.addColorStop(1, '#e0f2fe');
